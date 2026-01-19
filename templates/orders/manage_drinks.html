@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Manage Drinks</title>
+    <style>
+      :root {
+        --bg: #f4f6f8;
+        --card: #fff;
+        --primary: #2563eb;
+        --danger: #dc2626;
+        --text: #1f2937;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+      }
+      body {
+        margin: 0;
+        padding: 40px;
+        background: var(--bg);
+        font-family: system-ui, sans-serif;
+        color: var(--text);
+      }
+      h1,
+      h2 {
+        margin-bottom: 20px;
+      }
+      .card {
+        background: var(--card);
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        margin-bottom: 2rem;
+      }
+      form {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+      }
+      input {
+        padding: 0.5rem;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        flex: 1;
+      }
+      button {
+        padding: 0.5rem 1rem;
+        background: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      button:hover {
+        background-color: #1d4ed8;
+      }
+      ul {
+        list-style: none;
+        padding: 0;
+      }
+      li {
+        margin-bottom: 0.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .remove-btn {
+        color: var(--danger);
+        font-weight: bold;
+        text-decoration: none;
+      }
+      .remove-btn:hover {
+        color: #b91c1c;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Manage Drinks</h1>
+
+<div class="card">
+  <h2>Add New Drink</h2>
+  <form id="add-drink-form">
+    <input type="text" name="name" placeholder="Drink Name" required />
+    <input type="text" name="type_name" placeholder="Type Name" required />
+    <button type="submit">Add Drink</button>
+  </form>
+
+  <h2>Existing Drinks</h2>
+  <ul id="drinks-list"></ul>
+</div>
+
+<a href="{% url 'staff_dashboard' %}">← Back to Staff Dashboard</a>
+
+<script>
+const csrfToken = "{{ csrf_token }}";
+
+async function loadDrinks() {
+  const res = await fetch("{% url 'manage_drinks_json' %}");
+  const data = await res.json();
+  const list = document.getElementById("drinks-list");
+  list.innerHTML = "";
+
+  data.drinks.forEach(drink => {
+    drink.types.forEach(type => {
+      const li = document.createElement("li");
+      li.innerHTML = `
+        ${drink.name} - ${type.name}
+        <a href="#" class="remove-btn" onclick="removeDrink(${type.id}); return false;">Remove</a>
+      `;
+      list.appendChild(li);
+    });
+  });
+}
+
+async function addDrink(e) {
+  e.preventDefault();
+  const formData = new FormData(e.target);
+
+  const res = await fetch("{% url 'add_drink' %}", {
+    method: "POST",
+    headers: { "X-CSRFToken": csrfToken },
+    body: formData
+  });
+
+  const data = await res.json();
+  if (data.success) {
+    e.target.reset();
+    loadDrinks();
+  } else {
+    alert(data.error || "Failed to add drink");
+  }
+}
+
+async function removeDrink(drinktype_id) {
+  const res = await fetch(`/remove_drink/${drinktype_id}/`, {
+    method: "POST",
+    headers: { "X-CSRFToken": csrfToken },
+  });
+
+  const data = await res.json();
+  if (data.success) {
+    loadDrinks();
+  } else {
+    alert("Failed to remove drink");
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("add-drink-form").addEventListener("submit", addDrink);
+  loadDrinks();
+  setInterval(loadDrinks, 3000);
+});
+</script>
+</body>
+</html>

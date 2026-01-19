@@ -1,0 +1,212 @@
+{% load qr_code %}
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Table {{ table.number }}</title>
+    <style>
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1,
+        h2 {
+            text-align: center;
+            color: #2c3e50;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid #ccc;
+            margin: 20px 0;
+        }
+
+        .qr-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .qr-container img {
+            width: 50px;
+            height: 50px;
+        }
+
+        form {
+            max-width: 400px;
+            margin: 0 auto 20px auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        select {
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 10px;
+            border-radius: 5px;
+            border: none;
+            background-color: #2980b9;
+            color: #fff;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background-color: #1c5980;
+        }
+
+        ul.orders {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 0;
+            list-style: none;
+        }
+
+        ul.orders li {
+            background-color: #fff;
+            padding: 12px 15px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            box-shadow: 0 1px 5px rgba(0, 0, 0, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.3s;
+        }
+
+        ul.orders li.new-order {
+            background-color: #dff0d8;
+        }
+
+        ul.orders li strong {
+            font-weight: bold;
+        }
+
+        .status-CREATED {
+            color: #2980b9;
+        }
+
+        .status-ACCEPTED {
+            color: #27ae60;
+        }
+
+        .status-REJECTED {
+            color: #e74c3c;
+        }
+
+        .status-COMPLETED {
+            color: #8e44ad;
+        }
+
+        .status-MISSED {
+            color: #f39c12;
+        }
+
+        @media (max-width: 600px) {
+            form,
+            ul.orders {
+                width: 90%;
+            }
+
+            .qr-container img {
+                width: 40px;
+                height: 40px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Table {{ table.number }}</h1>
+
+    <div class="qr-container">
+        <h2>QR Code</h2>
+        {% qr_from_text request.build_absolute_uri size="30" %}
+    </div>
+
+    <hr />
+
+    <h2>Place an Order</h2>
+ 
+    <form method="post" id="order-form" action="">
+        {% csrf_token %}
+        <label for="drink_type_select">Drink:</label>
+        <select name="drink_type" id="drink_type_select"></select>
+        <button type="submit">Place Order</button>
+    </form>
+
+    <hr />
+
+    <h2>Orders for this table</h2>
+    <ul class="orders"></ul>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const ordersList = document.querySelector("ul.orders");
+            const select = document.getElementById("drink_type_select");
+            const tableId = {{ table.id }};
+            let knownOrderIds = new Set();
+
+        
+            async function loadDrinkOptions() {
+                try {
+                    const res = await fetch("/drinks_for_table_json/");
+                    const data = await res.json();
+                    select.innerHTML = "";
+                    data.drinks.forEach(dt => {
+                        const option = document.createElement("option");
+                        option.value = dt.id; 
+                        option.textContent = dt.name;
+                        select.appendChild(option);
+                    });
+                } catch (err) {
+                    console.error("Failed to load drinks:", err);
+                }
+            }
+
+          
+            async function fetchOrders() {
+                try {
+                    const res = await fetch(`/table/${tableId}/orders_json/`);
+                    const data = await res.json();
+                    ordersList.innerHTML = "";
+                    data.orders.forEach(order => {
+                        const li = document.createElement("li");
+                        li.className = "status-" + order.status;
+                        if (!knownOrderIds.has(order.id)) {
+                            li.classList.add("new-order");
+                            knownOrderIds.add(order.id);
+                        }
+                        li.innerHTML = `<span>${order.drink}</span> <strong>${order.status}</strong>`;
+                        ordersList.appendChild(li);
+                    });
+                } catch (err) {
+                    console.error("Failed to fetch orders:", err);
+                }
+            }
+
+          
+            loadDrinkOptions();
+            fetchOrders();
+            setInterval(loadDrinkOptions, 3000);
+            setInterval(fetchOrders, 3000);
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,400 @@
+{% load qr_code %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Staff Panel</title>
+    <style>
+      :root {
+        --bg: #f4f6f8;
+        --card: #ffffff;
+        --primary: #2563eb;
+        --success: #16a34a;
+        --danger: #dc2626;
+        --warning: #f59e0b;
+        --text: #1f2937;
+        --muted: #6b7280;
+        --border: #e5e7eb;
+      }
+
+      * {
+        box-sizing: border-box;
+        font-family:
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+      }
+
+      body {
+        margin: 0;
+        padding: 40px;
+        background: var(--bg);
+        color: var(--text);
+      }
+
+      h1 {
+        margin-bottom: 20px;
+        font-size: 28px;
+        font-weight: 600;
+      }
+
+      .header-actions {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 30px;
+      }
+
+      .header-actions form button {
+        border: none;
+        padding: 10px 16px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+
+      .header-actions .logout {
+        background: var(--danger);
+        color: white;
+      }
+
+      .header-actions .logout:hover {
+        background: #b91c1c;
+      }
+
+      .header-actions .register {
+        background: var(--primary);
+        color: white;
+      }
+
+      .header-actions .register:hover {
+        background: #1d4ed8;
+      }
+
+    
+      .table-management {
+        background: var(--card);
+        padding: 20px;
+        border-radius: 14px;
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        margin-bottom: 30px;
+      }
+
+      .table-management h2 {
+        margin-bottom: 15px;
+        font-size: 22px;
+        font-weight: 600;
+      }
+
+      .table-management form {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 15px;
+      }
+
+      .table-management input {
+        flex: 1;
+        padding: 8px 12px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+      }
+
+      .table-management button {
+        padding: 8px 16px;
+        background-color: var(--primary);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: 0.2s;
+      }
+
+      .table-management button:hover {
+        background-color: #1d4ed8;
+      }
+
+      .table-management ul {
+        list-style: none;
+        padding: 0;
+      }
+
+      .table-management li {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .table-management .remove-btn {
+        color: var(--danger);
+        font-weight: bold;
+        text-decoration: none;
+        transition: 0.2s;
+      }
+
+      .table-management .remove-btn:hover {
+        color: #b91c1c;
+      }
+
+      .dashboard {
+        background: var(--card);
+        padding: 20px;
+        border-radius: 14px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+      }
+
+      thead {
+        background: #f9fafb;
+      }
+
+      th,
+      td {
+        padding: 14px 12px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+      }
+
+      th {
+        font-size: 13px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      tr:hover {
+        background: #f9fafb;
+      }
+
+      .status {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .status.CREATED {
+        background: #eff6ff;
+        color: var(--primary);
+      }
+      .status.ACCEPTED {
+        background: #ecfdf5;
+        color: var(--success);
+      }
+      .status.COMPLETED {
+        background: #f3f4f6;
+        color: var(--muted);
+      }
+      .status.REJECTED {
+        background: #fef2f2;
+        color: var(--danger);
+      }
+      .status.LATE {
+        background: #fffbeb;
+        color: var(--warning);
+      }
+
+      button.accept {
+        background: var(--success);
+        color: white;
+        border: none;
+        padding: 10px 16px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      button.accept:hover {
+        background: #15803d;
+        border: none;
+        padding: 10px 16px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      button.reject {
+        background: var(--danger);
+        color: white;
+        border: none;
+        padding: 10px 16px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      button.reject:hover {
+        background: #b91c1c;
+        border: none;
+        padding: 10px 16px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      button.complete {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 10px 16px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      button.complete:hover {
+        background: #1d4ed8;
+        border: none;
+        padding: 10px 16px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+
+      @media (max-width: 700px) {
+        body {
+          padding: 20px;
+        }
+        th,
+        td {
+          padding: 10px 8px;
+          font-size: 14px;
+        }
+        .header-actions {
+          flex-direction: column;
+          gap: 8px;
+        }
+        .table-management form {
+          flex-direction: column;
+          gap: 8px;
+        }
+      }
+    </style>
+  </head>
+  <div class="header-actions">
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button type="submit" class="logout">Logout</button>
+    </form>
+    <form method="post" action="{% url 'register_staff' %}">
+      {% csrf_token %}
+      <button type="submit" class="register">Register new staff</button>
+    </form>
+    <form method="get" action="{% url 'manage_drinks' %}" style="display: inline">
+      <button type="submit" class="register">Manage Drinks</button>
+    </form>
+  </div>
+
+  <body>
+    <div class="table-management">
+      <h2>Manage Tables</h2>
+      <form method="post" action="{% url 'add_table' %}">
+        {% csrf_token %}
+        <input
+          type="number"
+          name="number"
+          placeholder="Table Number"
+          min="1"
+          required
+        />
+        <button type="submit">Add Table</button>
+      </form>
+
+      <ul>
+        {% for table in tables %}
+        <li style="display: flex; align-items: center; gap: 12px">
+          <div>Table {{ table.number }}</div>
+          <div>{% qr_from_text table.url size="5" %}</div>
+          <a href="{% url 'remove_table' table.id %}" class="remove-btn"
+            >Remove</a
+          >
+        </li>
+        {% empty %}
+        <li>No tables yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <h1>Staff Orders</h1>
+    <div class="dashboard">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Table</th>
+            <th>Drink</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="orders-body"></tbody>
+      </table>
+    </div>
+    <script>
+      const csrfToken = "{{ csrf_token }}";
+
+      async function postAction(url) {
+        await fetch(url, {
+          method: "POST",
+          headers: {
+            "X-CSRFToken": csrfToken,
+          },
+        });
+        loadOrders();
+      }
+
+      async function loadOrders() {
+        try {
+          const response = await fetch("/staff/orders_json/");
+          const data = await response.json();
+
+          const tbody = document.getElementById("orders-body");
+          tbody.innerHTML = "";
+
+          data.orders.forEach((order) => {
+            const tr = document.createElement("tr");
+
+            let actions = "";
+
+            if (order.status === "CREATED") {
+              actions = `
+                    <button class="accept" onclick="postAction('/order/${order.id}/accept/')">Accept</button>
+                    <button class="reject" onclick="postAction('/order/${order.id}/reject/')">Reject</button>
+                `;
+            } else if (order.status === "ACCEPTED") {
+              actions = `
+                    <button class="complete" onclick="postAction('/order/${order.id}/complete/')">Complete</button>
+                `;
+            }
+
+            tr.innerHTML = `
+                <td>#${order.id}</td>
+                <td>Table ${order.table_number}</td>
+                <td>${order.drink}</td>
+                <td><span class="status ${order.status}">${order.status}</span></td>
+                <td>${actions}</td>
+            `;
+
+            tbody.appendChild(tr);
+          });
+        } catch (err) {
+          console.error("Failed to load orders", err);
+        }
+      }
+
+      loadOrders();
+      setInterval(loadOrders, 2000);
+    </script>
+  </body>
+</html>
